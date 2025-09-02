@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML & CSS Quiz</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f1f3f6;
+    }
+    .quiz-box {
+      max-width: 650px;
+      margin: 60px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0px 5px 12px rgba(0,0,0,0.15);
+    }
+    .question {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+    #result {
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="quiz-box">
+    <h2 class="text-center mb-4">✨ HTML & CSS Quiz ✨</h2>
+    <div id="quiz"></div>
+
+    <!-- Navigation Buttons -->
+    <div class="d-flex justify-content-between mt-4">
+      <button class="btn btn-secondary" id="prevBtn">⬅ Previous</button>
+      <button class="btn btn-primary" id="nextBtn">Next ➡</button>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="text-center mt-4">
+      <button class="btn btn-success d-none" id="submitBtn">✅ Submit Quiz</button>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="text-center mt-4 text-primary"></div>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    question: "1. What does HTML stand for?",
+    options: [
+      "Hyperlinks and Text Markup Language", 
+      "Home Tool Markup Language", 
+      "Hyper Text Markup Language", 
+      "Hyper Transfer Makeup Language"
+    ],
+    answer: 2
+  },
+  {
+    question: "2. Which tag is used to insert an image in HTML?",
+    options: ["&lt;img&gt;", "&lt;image&gt;", "&lt;picture&gt;", "&lt;photo&gt;"],
+    answer: 0
+  },
+  {
+    question: "3. Which property is used to change text color in CSS?",
+    options: ["font-color", "color", "text-color", "background-color"],
+    answer: 1
+  },
+  {
+    question: "4. Which HTML tag is used for the largest heading?",
+    options: ["&lt;heading&gt;", "&lt;h6&gt;", "&lt;h1&gt;", "&lt;head&gt;"],
+    answer: 2
+  },
+  {
+    question: "5. Which CSS property controls the text size?",
+    options: ["text-style", "font-size", "text-size", "font-weight"],
+    answer: 1
+  },
+  {
+  question: "6. Which CSS property makes the text bold?",
+  options: ["font-weight","text-decoration","font-style","text-bold"],
+  answer: 0
+  },
+  {
+    question: "7.Which CSS property is used to underline text?",
+    options: ["text-decoration","font-underline","text-transform","text-style"],
+    answer:0
+  },
+  {
+    question: "8.Which HTML attribute is used to define inline styles?",
+    options: ["style","class","styles","css"],
+    answer:0
+  },
+  {
+    question: "9.Which CSS pseudo-class is used to style an element when a user hovers over it?",
+    options: [":focus",":hover",":active",":visited"],
+    answer:1
+  },
+  {
+    question: "10.What is the default position value of an HTML element in CSS?",
+    options: ["fixed","relative","static","absolute"],
+    answer:2
+  }
+];
+
+let currentQuestion = 0;
+let answers = [];
+
+const quizContainer = document.getElementById("quiz");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const submitBtn = document.getElementById("submitBtn");
+const result = document.getElementById("result");
+
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  quizContainer.innerHTML = `
+    <div class="question">${q.question}</div>
+    ${q.options.map((option, i) => `
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="question${currentQuestion}" id="option${i}" value="${i}"
+        ${answers[currentQuestion] == i ? "checked" : ""}>
+        <label class="form-check-label" for="option${i}">${option}</label>
+      </div>
+    `).join("")}
+  `;
+
+  
+  prevBtn.style.display = currentQuestion === 0 ? "none" : "inline-block";
+  nextBtn.style.display = currentQuestion === quizData.length - 1 ? "none" : "inline-block";
+  submitBtn.classList.toggle("d-none", currentQuestion !== quizData.length - 1);
+}
+
+
+function saveAnswer() {
+  const selected = document.querySelector(`input[name="question${currentQuestion}"]:checked`);
+  if (selected) {
+    answers[currentQuestion] = parseInt(selected.value);
+  }
+}
+
+
+prevBtn.addEventListener("click", () => {
+  saveAnswer();
+  if (currentQuestion > 0) currentQuestion--;
+  loadQuestion();
+});
+
+
+nextBtn.addEventListener("click", () => {
+  saveAnswer();
+  if (currentQuestion < quizData.length - 1) currentQuestion++;
+  loadQuestion();
+});
+
+
+submitBtn.addEventListener("click", () => {
+  saveAnswer();
+  let score = 0;
+  quizData.forEach((q, i) => {
+    if (answers[i] === q.answer) score++;
+  });
+  result.innerHTML = `🎉 You scored <span class="text-success">${score}</span> out of <span class="text-primary">${quizData.length}</span>`;
+});
+
+
+loadQuestion();
+submitBtn.addEventListener("click", () => {
+  saveAnswer();
+  let score = 0;
+  let reviewHTML = "";
+
+  quizData.forEach((q, i) => {
+    const userAnswer = answers[i];
+    const correctAnswer = q.answer;
+
+    if (userAnswer === correctAnswer) {
+      score++;
+      reviewHTML += `
+        <div class="p-2 mb-2 border rounded bg-light">
+          <p><b>Q${i + 1}: ${q.question}</b></p>
+          <p class="text-success">✅ Correct: ${q.options[correctAnswer]}</p>
+        </div>
+      `;
+    } else {
+      reviewHTML += `
+        <div class="p-2 mb-2 border rounded bg-light">
+          <p><b>Q${i + 1}: ${q.question}</b></p>
+          <p class="text-danger">❌ Your Answer: ${userAnswer !== undefined ? q.options[userAnswer] : "No Answer"}</p>
+          <p class="text-success">✅ Correct Answer: ${q.options[correctAnswer]}</p>
+        </div>
+      `;
+    }
+  });
+
+  result.innerHTML = `
+    🎉 You scored <span class="text-success">${score}</span> out of <span class="text-primary">${quizData.length}</span><br><br>
+    <h5>Answer Review:</h5>
+    ${reviewHTML}
+  `;
+});
+
+</script>
+
+</body>
